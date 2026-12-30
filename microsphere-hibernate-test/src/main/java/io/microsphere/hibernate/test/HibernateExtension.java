@@ -19,7 +19,6 @@ package io.microsphere.hibernate.test;
 
 import io.microsphere.io.scanner.SimpleClassScanner;
 import io.microsphere.logging.Logger;
-import io.microsphere.logging.LoggerFactory;
 import jakarta.persistence.Entity;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -36,11 +35,16 @@ import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolver;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static io.microsphere.io.scanner.SimpleClassScanner.INSTANCE;
 import static io.microsphere.logging.LoggerFactory.getLogger;
+import static java.lang.reflect.Modifier.isStatic;
+import static java.util.Arrays.asList;
 
 /**
  * JUnit Jupiter extension that manages the Hibernate lifecycle for test classes annotated
@@ -257,7 +261,7 @@ public class HibernateExtension implements BeforeAllCallback, BeforeEachCallback
 
         ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
         for (String packageName : annotation.scanEntityPackages()) {
-            Set<Class<?>> classes = SimpleClassScanner.INSTANCE.scan(classLoader, packageName, true, true);
+            Set<Class<?>> classes = INSTANCE.scan(classLoader, packageName, true, true);
             for (Class<?> clazz : classes) {
                 if (clazz.isAnnotationPresent(Entity.class)) {
                     configuration.addAnnotatedClass(clazz);
@@ -282,7 +286,7 @@ public class HibernateExtension implements BeforeAllCallback, BeforeEachCallback
         SessionFactory sessionFactory = store.get(SESSION_FACTORY_KEY, SessionFactory.class);
 
         for (Field field : getAllDeclaredFields(testClass)) {
-            if (!Modifier.isStatic(field.getModifiers())) {
+            if (!isStatic(field.getModifiers())) {
                 continue;
             }
             if (!field.isAnnotationPresent(HibernateRuntime.class)) {
@@ -306,7 +310,7 @@ public class HibernateExtension implements BeforeAllCallback, BeforeEachCallback
                                       StatelessSession statelessSession)
             throws IllegalAccessException {
         for (Field field : getAllDeclaredFields(testInstance.getClass())) {
-            if (Modifier.isStatic(field.getModifiers())) {
+            if (isStatic(field.getModifiers())) {
                 continue;
             }
             if (!field.isAnnotationPresent(HibernateRuntime.class)) {
@@ -387,11 +391,11 @@ public class HibernateExtension implements BeforeAllCallback, BeforeEachCallback
      * Collect all declared fields from the given class and all its superclasses up to
      * (but not including) {@link Object}.
      */
-    private java.util.List<Field> getAllDeclaredFields(Class<?> clazz) {
-        java.util.List<Field> fields = new java.util.ArrayList<>();
+    private List<Field> getAllDeclaredFields(Class<?> clazz) {
+        List<Field> fields = new ArrayList<>();
         Class<?> current = clazz;
         while (current != null && current != Object.class) {
-            fields.addAll(java.util.Arrays.asList(current.getDeclaredFields()));
+            fields.addAll(asList(current.getDeclaredFields()));
             current = current.getSuperclass();
         }
         return fields;

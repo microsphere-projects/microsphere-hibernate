@@ -20,10 +20,10 @@ package io.microsphere.hibernate.test;
 import org.hibernate.cfg.Configuration;
 
 /**
- * Default {@link AbstractHibernateH2Test}
+ * Default {@link AbstractHibernateH2Test} implementation
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
- * @see AbstractHibernateTest
+ * @see AbstractHibernateH2Test
  * @since 1.0.0
  */
 public class HibernateH2Test extends AbstractHibernateH2Test {

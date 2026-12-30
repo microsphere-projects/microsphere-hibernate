@@ -47,11 +47,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  *
  *       @Test
  *       void testPersistAndGet() {
- *           doInTransaction(() -> {
- *               session.persist(user);
- *               User found = session.get(User.class, user.getId());
- *               assertEquals(user, found);
- *           });
+ *           Transaction transaction = session.beginTransaction();
+ *           session.persist(user);
+ *           User found = session.get(User.class, user.getId());
+ *           assertEquals(user, found);
+ *           transaction.commit();
  *       }
  *
  *       // Override createUser() to provide a custom User graph for tests

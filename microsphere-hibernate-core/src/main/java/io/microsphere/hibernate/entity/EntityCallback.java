@@ -53,8 +53,8 @@ import org.hibernate.type.Type;
 import java.util.ServiceLoader;
 
 /**
- * The lifecycle callback interface for entity.
- * The implementation class will be loaded by {@link ServiceLoader Java Services Loader}.
+ * The lifecycle callback interface for entities.
+ * The implementation class will be loaded by {@link ServiceLoader Java ServiceLoader}.
  *
  * <h3>Example Usage</h3>
  * <pre>{@code
@@ -118,11 +118,11 @@ public interface EntityCallback {
      * @param id                 The identifier value being loaded
      * @param entityClassName    The class name of the entity
      * @param entity             The entity instance being loaded
-     * @param lockMode           {@link LockMode}
-     * @param isAssociationFetch
-     * @param result
-     * @param readOnly
-     * @param loadType
+     * @param lockMode           the {@link LockMode} used for the load
+     * @param isAssociationFetch whether the load is an association fetch
+     * @param result             the result of the load
+     * @param readOnly           whether the loaded entity is read-only
+     * @param loadType           the type of load being performed
      * @see Session#find(Class, Object)
      * @see LoadEventListener
      */
@@ -144,8 +144,8 @@ public interface EntityCallback {
      * Called when an object is removed by a stateful session.
      *
      * @param entity                     The entity instance being deleted
-     * @param cascadeDeleteEnabled
-     * @param orphanRemovalBeforeUpdates
+     * @param cascadeDeleteEnabled       whether cascade delete is enabled
+     * @param orphanRemovalBeforeUpdates whether orphan removal is performed before updates
      * @see Session#remove(Object)
      * @see DeleteEventListener
      */
@@ -153,13 +153,13 @@ public interface EntityCallback {
     }
 
     /**
-     * Called when an object is updated by a stateful session.
+     * Called when an object is merged by a stateful session.
      *
      * @param original   The original entity
      * @param id         The identifier of the entity
-     * @param entity     The entity instance being updated
+     * @param entity     The entity instance being merged
      * @param entityName The name of the entity
-     * @param result     The result
+     * @param result     The result of the merge operation
      * @see Session#merge(Object)
      * @see MergeEventListener
      */
@@ -169,11 +169,11 @@ public interface EntityCallback {
     /**
      * Called when an object is replicated by a stateful session.
      *
-     * @param entity          The entity instance being updated
+     * @param entity          The entity instance being replicated
      * @param replicationMode {@link ReplicationMode}
      * @param entityName      The name of the entity
      * @see Session#replicate(Object, ReplicationMode)
-     * @see MergeEventListener
+     * @see ReplicateEventListener
      */
     default void onReplicate(Object entity, ReplicationMode replicationMode, String entityName) {
     }
@@ -209,9 +209,9 @@ public interface EntityCallback {
      * Called when an object is locked by a stateful session.
      *
      * @param entity     The entity instance being locked
-     * @param lockMode   {@link LockMode}
-     * @param entityName the name of the entity
-     * @see Session#lock(Object, org.hibernate.LockMode)
+     * @param lockMode   the {@link LockMode} used for locking
+     * @param entityName The name of the entity
+     * @see Session#lock(Object, LockMode)
      * @see LockEventListener
      */
     default void onLock(Object entity, LockMode lockMode, String entityName) {
@@ -221,8 +221,8 @@ public interface EntityCallback {
      * Called when an object is refreshed by a stateful session.
      *
      * @param entity     The entity instance being refreshed
-     * @param entityName The identifier of the entity
-     * @param lockMode
+     * @param entityName The name of the entity
+     * @param lockMode   the {@link LockMode} used for refreshing
      * @see Session#refresh(Object)
      * @see RefreshEventListener
      */
@@ -251,8 +251,8 @@ public interface EntityCallback {
      *
      * @param entity        The entity instance being loaded
      * @param id            The identifier value being loaded
-     * @param propertyNames The names of the entity properties, corresponding to the {@code state}.
-     * @param types         The types of the entity properties, corresponding to the {@code state}.
+     * @param propertyNames The names of the entity properties
+     * @param types         The types of the entity properties
      * @see PostLoadEventListener
      */
     default void onPostLoad(Object entity, Object id, String[] propertyNames, Type[] types) {
@@ -266,7 +266,7 @@ public interface EntityCallback {
      * @param entity        The entity instance being deleted
      * @param id            The identifier of the entity
      * @param state         The state of the entity
-     * @param propertyNames The names of the entity properties.
+     * @param propertyNames The names of the entity properties
      * @param types         The types of the entity properties
      * @see StatelessSession#delete(Object)
      * @see PreDeleteEventListener
@@ -282,7 +282,7 @@ public interface EntityCallback {
      * @param entity        The entity instance being deleted
      * @param id            The identifier of the entity
      * @param state         The state of the entity
-     * @param propertyNames The names of the entity properties.
+     * @param propertyNames The names of the entity properties
      * @param types         The types of the entity properties
      * @see StatelessSession#delete(Object)
      * @see PostDeleteEventListener
@@ -295,10 +295,10 @@ public interface EntityCallback {
      * <p>
      * It is not recommended that the interceptor modify the {@code state}.
      *
-     * @param entity        The entity instance being deleted
+     * @param entity        The entity instance being inserted
      * @param id            The identifier of the entity
      * @param state         The entity state
-     * @param propertyNames The names of the entity properties.
+     * @param propertyNames The names of the entity properties
      * @param propertyTypes The types of the entity properties
      * @see StatelessSession#insert(Object)
      * @see PreInsertEventListener
@@ -311,10 +311,10 @@ public interface EntityCallback {
      * <p>
      * It is not recommended that the interceptor modify the {@code state}.
      *
-     * @param entity        The entity instance being deleted
+     * @param entity        The entity instance being inserted
      * @param id            The identifier of the entity
      * @param state         The entity state
-     * @param propertyNames The names of the entity properties.
+     * @param propertyNames The names of the entity properties
      * @param propertyTypes The types of the entity properties
      * @see StatelessSession#insert(Object)
      * @see PostInsertEventListener
@@ -327,7 +327,7 @@ public interface EntityCallback {
      * <p>
      * It is not recommended that the interceptor modify the {@code state}.
      *
-     * @param entity        The entity instance being deleted
+     * @param entity        The entity instance being updated
      * @param id            The identifier of the entity
      * @param state         The entity state
      * @param propertyNames The names of the entity properties
@@ -343,7 +343,7 @@ public interface EntityCallback {
      * <p>
      * It is not recommended that the interceptor modify the {@code state}.
      *
-     * @param entity        The entity instance being deleted
+     * @param entity        The entity instance being updated
      * @param id            The identifier of the entity
      * @param state         The entity state
      * @param propertyNames The names of the entity properties
@@ -400,7 +400,7 @@ public interface EntityCallback {
     }
 
     /**
-     * Called after a collection is (re)created.
+     * Called after a collection is updated.
      *
      * @param collection The collection instance.
      * @param key        The collection key value.

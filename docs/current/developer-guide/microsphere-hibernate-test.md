@@ -168,7 +168,7 @@ flowchart TD
     H -->|no| F
     I --> F
     F -->|packages exhausted| J["configuration.buildSessionFactory()"]
-    J --> K["Hibernate Integrator SPIs run, including EntittyCallbackIntegrator"]
+    J --> K["Hibernate Integrator SPIs run, including EntityCallbackIntegrator"]
     K --> L["store Configuration and SessionFactory in the class-level Store"]
 ```
 

@@ -176,7 +176,7 @@ flowchart LR
     end
     subgraph B["Layer 2 - Bootstrap plugin"]
         SVC["META-INF/services/org.hibernate.integrator.spi.Integrator"]
-        IG["class EntittyCallbackIntegrator (public)"]
+        IG["class EntityCallbackIntegrator (public)"]
     end
     subgraph C["Layer 3 - Runtime bridge (package-private)"]
         LS["class EntityCallbackListener (package-private)"]
@@ -222,11 +222,11 @@ microsphere-hibernate-core/src/main/java/io/microsphere/hibernate/
 └── entity/
     ├── EntityCallback.java                              (public SPI, 23 default methods)
     ├── CompositeEntityCallback.java                     (public Composite)
-    ├── EntittyCallbackIntegrator.java                   (public Hibernate Integrator - note the typo)
+    ├── EntityCallbackIntegrator.java                   (public Hibernate Integrator)
     ├── EntityCallbackListener.java                      (package-private listener bridge)
     └── EntityCallbackListenerDuplicationStrategy.java   (package-private duplication strategy)
 microsphere-hibernate-core/src/main/resources/META-INF/services/
-└── org.hibernate.integrator.spi.Integrator             -> io.microsphere.hibernate.entity.EntittyCallbackIntegrator
+└── org.hibernate.integrator.spi.Integrator             -> io.microsphere.hibernate.entity.EntityCallbackIntegrator
 ```
 
 ---
@@ -283,19 +283,19 @@ flowchart TD
 |------|-------|
 | Support a new Hibernate minor line | Add a `hibernate-<maj>.<min>` profile with `<hibernate.version>` to `microsphere-hibernate-parent/pom.xml`, then add the id to `maven-hibernate` in `.github/workflows/maven-build.yml` |
 | Add a new jar module | Create the module, set its `<parent>` to `microsphere-hibernate-parent`, list it in the root `<modules>`, add a `${revision}` entry to `microsphere-hibernate-dependencies`, keep third-party deps `optional` |
-| Add a new lifecycle callback | Add a `default` method to `EntityCallback` → delegate it in `CompositeEntityCallback` → implement the matching Hibernate listener method in `EntityCallbackListener` → register the `EventType` in `EntittyCallbackIntegrator` |
+| Add a new lifecycle callback | Add a `default` method to `EntityCallback` → delegate it in `CompositeEntityCallback` → implement the matching Hibernate listener method in `EntityCallbackListener` → register the `EventType` in `EntityCallbackIntegrator` |
 | Release | Push (or manually dispatch) `maven-publish.yml` on `release` with `revision=x.y.z` |
 
 ### 5.4 Known sharp edges (documented so you do not re-discover them)
 
-* The class name is `EntittyCallbackIntegrator` (three `t`s). The identifier is **part of the published SPI
-  contract** because `META-INF/services/org.hibernate.integrator.spi.Integrator` contains its fully qualified
-  name; renaming requires a coordinated release note.
+* `EntityCallbackIntegrator` is the **published SPI contract** identifier because
+  `META-INF/services/org.hibernate.integrator.spi.Integrator` contains its fully qualified name; renaming
+  requires a coordinated release note.
 * `PropertyConstants.MICROSPHERE_HIBERNATE_ENABLED_PROPERTY_NAME` (`microsphere.hibernate.enabled`) is declared
   and asserted by `PropertyConstantsTest`, but **no production code reads it on this branch** — the integrator
   is always active. Treat it as documentation of intent, not as a working switch.
 * `EntityCallbackListener` and `EntityCallbackListenerDuplicationStrategy` are package-private by design: the
-  public API surface of `core` is `EntityCallback`, `CompositeEntityCallback`, `EntittyCallbackIntegrator` and
+  public API surface of `core` is `EntityCallback`, `CompositeEntityCallback`, `EntityCallbackIntegrator` and
   `PropertyConstants`.
 * `onPreInsert` / `onPreUpdate` / `onPreDelete` hard-code `return false`, so user callbacks cannot veto an
   operation; `requiresPostCommitHandling(...)` hard-codes `false`, so "post" callbacks fire while the

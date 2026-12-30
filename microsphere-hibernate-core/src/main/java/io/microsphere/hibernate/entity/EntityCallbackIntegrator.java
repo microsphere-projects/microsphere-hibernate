@@ -55,7 +55,7 @@ import static org.hibernate.event.spi.EventType.REPLICATE;
  * <h3>Example Usage</h3>
  * <pre>{@code
  *   // Register via META-INF/services/org.hibernate.integrator.spi.Integrator
- *   // (file content: io.microsphere.hibernate.entity.EntittyCallbackIntegrator)
+ *   // (file content: io.microsphere.hibernate.entity.EntityCallbackIntegrator)
  *
  *   // Or register programmatically when building the SessionFactory:
  *   Configuration configuration = new Configuration()
@@ -77,7 +77,7 @@ import static org.hibernate.event.spi.EventType.REPLICATE;
  * @see EntityCallbackListener
  * @since 1.0.0
  */
-public class EntittyCallbackIntegrator implements Integrator {
+public class EntityCallbackIntegrator implements Integrator {
 
     /**
      * Registers the {@link EntityCallbackListener} for all supported Hibernate event types
@@ -143,7 +143,7 @@ public class EntittyCallbackIntegrator implements Integrator {
     }
 
     /**
-     * Removes previously registered {@link EntityCallbackListener} listeners from the session factory.
+     * Called when the session factory is being closed.
      * This implementation is a no-op; all cleanup is handled by the session factory shutdown.
      *
      * @param sessionFactory  the session factory being closed
