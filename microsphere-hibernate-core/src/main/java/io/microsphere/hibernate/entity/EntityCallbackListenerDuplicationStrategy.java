@@ -28,7 +28,7 @@ import static org.hibernate.event.service.spi.DuplicationStrategy.Action.KEEP_OR
  *
  * <h3>Example Usage</h3>
  * <pre>{@code
- *   // Used internally by EntittyCallbackIntegrator to prevent duplicate listener registration
+ *   // Used internally by EntityCallbackIntegrator to prevent duplicate listener registration
  *   EntityCallbackListenerDuplicationStrategy strategy = new EntityCallbackListenerDuplicationStrategy();
  *
  *   EntityCallbackListener listener1 = new EntityCallbackListener();
@@ -60,10 +60,10 @@ class EntityCallbackListenerDuplicationStrategy implements DuplicationStrategy {
     }
 
     /**
-     * Returns {@link org.hibernate.event.service.spi.DuplicationStrategy.Action#KEEP_ORIGINAL},
+     * Returns {@link DuplicationStrategy.Action#KEEP_ORIGINAL},
      * meaning the first registered {@link EntityCallbackListener} is retained when a duplicate is detected.
      *
-     * @return {@link org.hibernate.event.service.spi.DuplicationStrategy.Action#KEEP_ORIGINAL}
+     * @return {@link DuplicationStrategy.Action#KEEP_ORIGINAL}
      */
     @Override
     public Action getAction() {

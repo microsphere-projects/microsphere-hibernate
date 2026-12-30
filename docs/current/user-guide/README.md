@@ -149,7 +149,7 @@ public class OrderEntityCallback implements EntityCallback {
 
 No `SessionFactory` wiring is required: `microsphere-hibernate-core` ships its own
 `META-INF/services/org.hibernate.integrator.spi.Integrator` entry, so Hibernate ORM discovers
-`EntittyCallbackIntegrator` automatically and registers the listener for all supported event types.
+`EntityCallbackIntegrator` automatically and registers the listener for all supported event types.
 
 ### 4. (Optional) Test support
 

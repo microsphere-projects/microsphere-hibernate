@@ -70,13 +70,13 @@ Hibernate 5.x — for Hibernate 5.x use the `0.1.x` line.
 |----------|-------------|----------------|----------|----------|
 | `EntityCallback` | `io.microsphere.hibernate.entity` | `public` | interface | The callback contract you implement |
 | `CompositeEntityCallback` | `io.microsphere.hibernate.entity` | `public` | class | Fans one callback call out to an ordered list of callbacks |
-| `EntittyCallbackIntegrator` | `io.microsphere.hibernate.entity` | `public` | class (`Integrator`) | Hibernate SPI entry point that registers the listener |
+| `EntityCallbackIntegrator` | `io.microsphere.hibernate.entity` | `public` | class (`Integrator`) | Hibernate SPI entry point that registers the listener |
 | `EntityCallbackListener` | `io.microsphere.hibernate.entity` | package-private | class (23 `*EventListener`s) | Translates Hibernate events into `EntityCallback` calls |
 | `EntityCallbackListenerDuplicationStrategy` | `io.microsphere.hibernate.entity` | package-private | class (`DuplicationStrategy`) | Keeps a single listener instance per `SessionFactory` |
 | `PropertyConstants` | `io.microsphere.hibernate.constants` | `public` | interface | Configuration property name constants |
 
-> `EntittyCallbackIntegrator` contains a typo (`Entitty`). It is the published, SPI-registered name; you must
-> spell it exactly like this when you reference it manually.
+> `EntityCallbackIntegrator` is the SPI-registered name; you must spell it exactly like this when you
+> reference it manually.
 
 ### 3.2 `EntityCallback`
 
@@ -145,9 +145,9 @@ public CompositeEntityCallback(List<EntityCallback> callbacks)
 - It does **not** re-sort by priority — sorting happens once, in `EntityCallbackListener`'s constructor.
 - Useful when you want to drive the callback chain yourself (unit tests, frameworks built on top of the module).
 
-### 3.4 `EntittyCallbackIntegrator`
+### 3.4 `EntityCallbackIntegrator`
 
-`public class EntittyCallbackIntegrator implements org.hibernate.integrator.spi.Integrator`
+`public class EntityCallbackIntegrator implements org.hibernate.integrator.spi.Integrator`
 
 Registered through the JAR's own service file, so no explicit wiring is required in a normal application.
 
@@ -310,7 +310,7 @@ class EntityCallbackIntegratorTest extends AbstractHibernateH2Test {
 
 The test is intentionally empty: inheriting [AbstractHibernateH2Test](microsphere-hibernate-test.md) boots an H2
 `SessionFactory`, and because `microsphere-hibernate-core` is on the test classpath Hibernate loads
-`EntittyCallbackIntegrator` from `META-INF/services/org.hibernate.integrator.spi.Integrator`. Every inherited
+`EntityCallbackIntegrator` from `META-INF/services/org.hibernate.integrator.spi.Integrator`. Every inherited
 `Session`/`StatelessSession` test therefore exercises the whole callback chain — the `TestEntityCallback` trace
 lines are the assertion output. To see them, enable `TRACE` for the logger in your Logback configuration (the
 module's tests run with `logback-classic` on the classpath):
@@ -365,7 +365,7 @@ void test() {
 
 | **File** | **Shipped by** | **Content** |
 |----------|----------------|-------------|
-| `META-INF/services/org.hibernate.integrator.spi.Integrator` | `microsphere-hibernate-core` (already in the JAR) | `io.microsphere.hibernate.entity.EntittyCallbackIntegrator` |
+| `META-INF/services/org.hibernate.integrator.spi.Integrator` | `microsphere-hibernate-core` (already in the JAR) | `io.microsphere.hibernate.entity.EntityCallbackIntegrator` |
 | `META-INF/services/io.microsphere.hibernate.entity.EntityCallback` | **your** project (`src/main/resources`) | one fully-qualified class name per line |
 
 The integrator file is why adding the dependency is enough for Hibernate to pick the feature up. The
@@ -416,7 +416,7 @@ sessionFactory.close();
 
 | **Symptom** | **Cause and fix** |
 |-------------|-------------------|
-| No callbacks at all | `microsphere-hibernate-core` (or its `Integrator` service file) missing from the runtime classpath; or your `EntityCallback` file is not under `META-INF/services/` of a classpath entry; or the class name / package is misspelled. `EntittyCallbackIntegrator` is the exact (typo-containing) name. |
+| No callbacks at all | `microsphere-hibernate-core` (or its `Integrator` service file) missing from the runtime classpath; or your `EntityCallback` file is not under `META-INF/services/` of a classpath entry; or the class name / package is misspelled. |
 | `NoClassDefFoundError: io/microsphere/collection/ListUtils` or `io/microsphere/lang/Prioritized` | `microsphere-java-core` is optional in this module — add it explicitly. |
 | `ClassNotFoundException: org.hibernate…` | `hibernate-core` is optional in this module — add it explicitly, within 6.2.x–7.3.x. |
 | Duplicate callback invocations | Not expected: `EntityCallbackListenerDuplicationStrategy` keeps the original listener. If it happens, you probably registered `EntityCallbackListener` yourself or have two copies of the JAR with different contents. |

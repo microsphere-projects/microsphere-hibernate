@@ -17,6 +17,7 @@
 
 package io.microsphere.hibernate.entity;
 
+import io.microsphere.lang.Prioritized;
 import org.hibernate.HibernateException;
 import org.hibernate.LockMode;
 import org.hibernate.LockOptions;
@@ -76,6 +77,7 @@ import org.hibernate.event.spi.ReplicateEventListener;
 import org.hibernate.persister.entity.EntityPersister;
 
 import java.util.List;
+import java.util.ServiceLoader;
 
 import static io.microsphere.collection.ListUtils.newLinkedList;
 import static io.microsphere.lang.Prioritized.COMPARATOR;
@@ -90,10 +92,10 @@ import static java.util.ServiceLoader.load;
  *   EntityCallbackListener listener = new EntityCallbackListener();
  *
  *   // Or supply callbacks directly (useful in tests)
- *   List<EntityCallback> callbacks = Arrays.asList(new LoggingEntityCallback());
+ *   List<EntityCallback> callbacks = List.of(new LoggingEntityCallback());
  *   EntityCallbackListener listener = new EntityCallbackListener(callbacks);
  *
- *   // The listener is registered by {@link EntittyCallbackIntegrator} on SessionFactory startup;
+ *   // The listener is registered by EntityCallbackIntegrator on SessionFactory startup;
  *   // it translates Hibernate events into EntityCallback invocations automatically.
  * }</pre>
  *
@@ -140,7 +142,7 @@ class EntityCallbackListener implements LoadEventListener, PersistEventListener,
 
     /**
      * Creates a new {@link EntityCallbackListener} that loads {@link EntityCallback} implementations
-     * from the classpath using {@link java.util.ServiceLoader}.
+     * from the classpath using {@link ServiceLoader}.
      */
     EntityCallbackListener() {
         this(load(EntityCallback.class));
@@ -148,7 +150,7 @@ class EntityCallbackListener implements LoadEventListener, PersistEventListener,
 
     /**
      * Creates a new {@link EntityCallbackListener} backed by the given {@link EntityCallback} instances.
-     * Callbacks are sorted by priority using {@link io.microsphere.lang.Prioritized#COMPARATOR}.
+     * Callbacks are sorted by priority using {@link Prioritized#COMPARATOR}.
      *
      * @param callbacks the iterable of {@link EntityCallback} instances to use
      */
