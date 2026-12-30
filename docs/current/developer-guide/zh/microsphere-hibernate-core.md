@@ -78,7 +78,7 @@ classDiagram
         +areMatch(listener, original) boolean
         +getAction() Action
     }
-    class EntittyCallbackIntegrator {
+    class EntityCallbackIntegrator {
         <<public, Hibernate Integrator>>
         +integrate(metadata, sessionFactory, serviceRegistry)
         +integrate(metadata, bootstrapContext, sessionFactory)
@@ -96,9 +96,9 @@ classDiagram
     EntityCallbackListener --> EntityCallback : invokes
     CompositeEntityCallback o--> "0..*" EntityCallback : fan-out
     EntityCallbackListener --> CompositeEntityCallback : builds once at bootstrap
-    EntittyCallbackIntegrator --> EntityCallbackListener : appendListeners
-    EntittyCallbackIntegrator --> EntityCallbackListenerDuplicationStrategy : addDuplicationStrategy
-    EntittyCallbackIntegrator ..> EntityCallback : discovers with ServiceLoader
+    EntityCallbackIntegrator --> EntityCallbackListener : appendListeners
+    EntityCallbackIntegrator --> EntityCallbackListenerDuplicationStrategy : addDuplicationStrategy
+    EntityCallbackIntegrator ..> EntityCallback : discovers with ServiceLoader
 ```
 
 各层职责：
@@ -106,7 +106,7 @@ classDiagram
 | 层 | 类 | 拥有什么 | 不允许做什么 |
 |----|-----|----------|--------------|
 | 1 · 扩展点 | `EntityCallback`、`PropertyConstants` | 定义生命周期时刻的词汇表（23 个 `default` 方法） | 依赖其它任何层 |
-| 2 · 引导插件 | `EntittyCallbackIntegrator`、`META-INF/services/org.hibernate.integrator.spi.Integrator` | 决定桥接在何时、如何接入 `SessionFactory` | 承载业务逻辑或事件翻译逻辑 |
+| 2 · 引导插件 | `EntityCallbackIntegrator`、`META-INF/services/org.hibernate.integrator.spi.Integrator` | 决定桥接在何时、如何接入 `SessionFactory` | 承载业务逻辑或事件翻译逻辑 |
 | 3 · 运行期桥接 | `EntityCallbackListener`、`EntityCallbackListenerDuplicationStrategy` | 把 `*Event` 对象翻译成回调调用；保持幂等 | 抛出自己未造成的异常（它不做任何 catch） |
 | 4 · 组合 | `CompositeEntityCallback` | 按序 fan-out 到 N 个用户实现 | 假设用户代码是线程安全的 |
 | 用户 | 你的 `EntityCallback` 实现 | 观察 / 副作用 | 修改 Hibernate 持有的数组（契约已声明） |
@@ -122,7 +122,7 @@ classDiagram
 
 ```text
 microsphere-hibernate-core/src/main/resources/META-INF/services/org.hibernate.integrator.spi.Integrator
-  -> io.microsphere.hibernate.entity.EntittyCallbackIntegrator
+  -> io.microsphere.hibernate.entity.EntityCallbackIntegrator
 ```
 
 Hibernate 的 `Integrator` 服务（`IntegratorServiceImpl`）在构建 `SessionFactory` 时用 `ServiceLoader` 发现它 ——
@@ -135,7 +135,7 @@ sequenceDiagram
     participant Boot as SessionFactory bootstrap
     participant IReg as Hibernate IntegratorService
     participant SvcSL as ServiceLoader
-    participant Int as EntittyCallbackIntegrator
+    participant Int as EntityCallbackIntegrator
     participant ELR as EventListenerRegistry
     participant Dup as EntityCallbackListenerDuplicationStrategy
     participant Lis as EntityCallbackListener
@@ -145,7 +145,7 @@ sequenceDiagram
     App->>Boot: configuration.buildSessionFactory()
     Boot->>IReg: create the SessionFactory-scoped service registry
     IReg->>SvcSL: ServiceLoader.load(Integrator.class)
-    SvcSL-->>IReg: EntittyCallbackIntegrator (from META-INF/services)
+    SvcSL-->>IReg: EntityCallbackIntegrator (from META-INF/services)
     IReg->>Int: integrate(metadata, bootstrapContext, sessionFactory)
     Int->>Int: cast sessionFactory.getServiceRegistry() to SessionFactoryServiceRegistry
     Int->>ELR: serviceRegistry.getService(EventListenerRegistry.class)
@@ -351,10 +351,10 @@ public Action getAction() { return KEEP_ORIGINAL; }   // 来自 DuplicationStrat
   **若你在同一组里注册了自己的子类，两个 listener 都会保留** —— 这是可测试的差异
   （`EntityCallbackListenerDuplicationStrategyTest` 用 `DefaultLoadEventListener` 作为反例）。
 
-### 4.5 `EntittyCallbackIntegrator` —— 插件入口
+### 4.5 `EntityCallbackIntegrator` —— 插件入口
 
 ```java
-public class EntittyCallbackIntegrator implements Integrator {
+public class EntityCallbackIntegrator implements Integrator {
     public void integrate(Metadata metadata, SessionFactoryImplementor sessionFactory,
                           SessionFactoryServiceRegistry serviceRegistry) { /* 23 次 appendListeners */ }
 
@@ -410,7 +410,7 @@ public interface PropertyConstants {
 * `@ConfigurationProperty` 由 `microsphere-annotation-processor` 消费并产出配置元数据（IDE 补全）。
   这就是注解处理器成为编译依赖的唯一原因。
 * **给开发者的现实提醒：**在 `release`（0.2.x）线上，没有任何代码读取 `microsphere.hibernate.enabled`。
-  `EntittyCallbackIntegrator.integrate(...)` 无条件注册。该属性是“意图声明”，由 `PropertyConstantsTest`
+  `EntityCallbackIntegrator.integrate(...)` 无条件注册。该属性是“意图声明”，由 `PropertyConstantsTest`
   断言四个值，而不是可用开关。若要实现开关，最自然的位置是三参数 `integrate` 方法开头，读取*系统属性*
   （这正是 javadoc 声明的 source），并需要在 `EntityCallbackIntegratorTest` 里补测试。
 
@@ -551,7 +551,7 @@ package-private，只能在 `io.microsphere.hibernate.entity` 包内测（`Entit
    `Session`/`StatelessSession` 入口。
 2. `CompositeEntityCallback`：新增委托覆写（`forEach(callbacks, c -> c.onXxx(...))`）。
 3. `EntityCallbackListener`：实现对应 listener 方法（若是新家族还要加接口），只抽取回调需要的值。
-4. `EntittyCallbackIntegrator`：`eventListenerRegistry.appendListeners(NEW_EVENT_TYPE, listener);`
+4. `EntityCallbackIntegrator`：`eventListenerRegistry.appendListeners(NEW_EVENT_TYPE, listener);`
 
 然后在 `microsphere-hibernate-core/src/test/...` 增补测试，并重跑整个矩阵
 （`hibernate-6.2` … `hibernate-7.3`）—— 集成环境见
@@ -564,8 +564,8 @@ package-private，只能在 `io.microsphere.hibernate.entity` 包内测（`Entit
 | 耦合点 | 文件 | ORM 变化时的风险 |
 |--------|------|------------------|
 | 所有事件与 listener 类型都在 `org.hibernate.event.spi.*`，另有 `org.hibernate.collection.spi.PersistentCollection`、`org.hibernate.engine.spi.EntityEntry` | `EntityCallback`、`EntityCallbackListener` | 绑定发生在类型层面而非文本层面：这些 SPI 包内的任何改名或签名变更，都会在对应 profile 下直接编译失败。本模块只面向 6.x/7.x 的形态 —— 项目的 0.1.x 线承载同一批类的 Hibernate 5.x 版本 |
-| `Integrator` 的两个 `integrate` 签名 | `EntittyCallbackIntegrator` | 三参数方法上游已标废弃；若未来被移除，需删掉它并只保留 `BootstrapContext` 形式 |
-| `(SessionFactoryServiceRegistry) sessionFactory.getServiceRegistry()` | `EntittyCallbackIntegrator` | 注册表类型变化会抛 `ClassCastException` |
+| `Integrator` 的两个 `integrate` 签名 | `EntityCallbackIntegrator` | 三参数方法上游已标废弃；若未来被移除，需删掉它并只保留 `BootstrapContext` 形式 |
+| `(SessionFactoryServiceRegistry) sessionFactory.getServiceRegistry()` | `EntityCallbackIntegrator` | 注册表类型变化会抛 `ClassCastException` |
 | `EventListenerRegistry#appendListeners` / `addDuplicationStrategy`、`DuplicationStrategy.Action.KEEP_ORIGINAL` | integrator、strategy | API 在矩阵内稳定，但“放在默认实现之后”属于行为约定而非契约 |
 | 事件 accessor：`MergeEvent#getRequestedId`、`LoadEvent#getReadOnly/getResult`、`DeleteEvent#isOrphanRemovalBeforeUpdates`、`FlushEntityEvent#getEntityEntry`、`PreDeleteEvent#getDeletedState`、`PersistentCollection#getKey` | `EntityCallbackListener` | 改名或删除会以“按 profile 编译失败”的形式暴露 —— 这正是 CI 跑九条 Hibernate 线的原因 |
 | `org.hibernate.type.Type`、`LockMode`、`ReplicationMode`、`LoadEventListener.LoadType` 出现在公共回调签名中 | `EntityCallback` | 泄漏进用户代码：Hibernate 大版本一旦挪动它们，对本模块的*消费者*即为破坏性变更 |
@@ -594,7 +594,7 @@ package-private，只能在 `io.microsphere.hibernate.entity` 包内测（`Entit
 | `PropertyConstantsTest` | `src/test/java/io/microsphere/hibernate/constants/` | 四个常量值，包括拼接出的 `"microsphere.hibernate.enabled"` |
 | `EntityCallbackListenerTest` | `src/test/java/io/microsphere/hibernate/entity/` | `new EntityCallbackListener()`（ServiceLoader 路径）可无异常构造；`requiresPostCommitHandling(null)` 为 `false`（实现忽略该参数） |
 | `EntityCallbackListenerDuplicationStrategyTest` | 同包 | 自身匹配为 `true`；与 `DefaultLoadEventListener` 配对、或两个 `DefaultLoadEventListener` 互为 `false`；`getAction()` 与 `KEEP_ORIGINAL` 同一实例 |
-| `EntityCallbackIntegratorTest` | 同包 | **集成证明。** 它自身没有测试方法：继承自 `microsphere-hibernate-test` 的 `AbstractHibernateH2Test`，于是所有继承来的 `@Nested` Session 与 StatelessSession 测试都会在 `EntittyCallbackIntegrator` 生效、且 `TestEntityCallback` 已通过测试 SPI 注册的条件下运行。引导或事件装配若坏了，ORM 会失败或回调会抛异常 |
+| `EntityCallbackIntegratorTest` | 同包 | **集成证明。** 它自身没有测试方法：继承自 `microsphere-hibernate-test` 的 `AbstractHibernateH2Test`，于是所有继承来的 `@Nested` Session 与 StatelessSession 测试都会在 `EntityCallbackIntegrator` 生效、且 `TestEntityCallback` 已通过测试 SPI 注册的条件下运行。引导或事件装配若坏了，ORM 会失败或回调会抛异常 |
 | `TestEntityCallback` | `src/test/java/.../entity/` | 23 个方法的参考实现，通过 `io.microsphere.logging` 以 `TRACE` 记录，并显式链式调用 `EntityCallback.super.onXxx(...)` |
 | `src/test/resources/META-INF/services/io.microsphere.hibernate.entity.EntityCallback` | 测试资源 | 内容 `io.microsphere.hibernate.entity.TestEntityCallback` —— 它使测试期间的 ServiceLoader 路径不为空 |
 
@@ -621,15 +621,14 @@ package-private，只能在 `io.microsphere.hibernate.entity` 包内测（`Entit
 
 | # | 观察 | 影响 | 建议方向 |
 |---|------|------|----------|
-| 1 | 类名拼写 `EntittyCallbackIntegrator` | 属外观问题，但它是已发布的 SPI 标识 | 改名并保留兼容 SPI 条目，或接受现状并文档化 |
-| 2 | 从不读取 `microsphere.hibernate.enabled` | 运行期无法关闭桥接 | 在 `integrate(...)` 里读系统属性，默认仍为 `true` |
-| 3 | 回调之间没有隔离 | 一个抛异常的回调会隐藏其它回调并使 ORM 操作失败 | 提供可选的 try/catch + 日志包装，或把“快速失败”写成契约 |
-| 4 | `CompositeEntityCallback` 不复制也不判空列表 | 外部可变列表会改变运行期行为；`null` 元素在首个事件即 NPE | 构造函数里 `List.copyOf`，并跳过 `null` 元素 |
-| 5 | `disintegrate` 为空且无测试 | 当前无害；一旦在注册表外保存状态就会静默泄漏 | 增加“重建两次 SessionFactory”的回归测试 |
-| 6 | `getLockMode` 钩子包外不可达 | 失效的扩展点 | 公开该类，或直接把访问器内联 |
-| 7 | `requiresPostCommitHandling` 恒为 `false` | post 事件无法观察已提交状态 | 通过回调方法按 persister 返回 `true` |
-| 8 | 没有覆盖 `FLUSH`/`AUTO_FLUSH`/`SAVE_UPDATE` | 部分生命周期时刻不可见 | 有需求时按 7.4 追加回调 |
-| 9 | Mockito 已声明但从未使用 | 测试 classpath 冗余 | 用它写事件翻译单测，或移除依赖 |
+| 1 | 从不读取 `microsphere.hibernate.enabled` | 运行期无法关闭桥接 | 在 `integrate(...)` 里读系统属性，默认仍为 `true` |
+| 2 | 回调之间没有隔离 | 一个抛异常的回调会隐藏其它回调并使 ORM 操作失败 | 提供可选的 try/catch + 日志包装，或把“快速失败”写成契约 |
+| 3 | `CompositeEntityCallback` 不复制也不判空列表 | 外部可变列表会改变运行期行为；`null` 元素在首个事件即 NPE | 构造函数里 `List.copyOf`，并跳过 `null` 元素 |
+| 4 | `disintegrate` 为空且无测试 | 当前无害；一旦在注册表外保存状态就会静默泄漏 | 增加“重建两次 SessionFactory”的回归测试 |
+| 5 | `getLockMode` 钩子包外不可达 | 失效的扩展点 | 公开该类，或直接把访问器内联 |
+| 6 | `requiresPostCommitHandling` 恒为 `false` | post 事件无法观察已提交状态 | 通过回调方法按 persister 返回 `true` |
+| 7 | 没有覆盖 `FLUSH`/`AUTO_FLUSH`/`SAVE_UPDATE` | 部分生命周期时刻不可见 | 有需求时按 7.4 追加回调 |
+| 8 | Mockito 已声明但从未使用 | 测试 classpath 冗余 | 用它写事件翻译单测，或移除依赖 |
 
 ---
 

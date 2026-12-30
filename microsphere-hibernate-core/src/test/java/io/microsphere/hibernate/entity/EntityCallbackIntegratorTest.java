@@ -20,10 +20,10 @@ package io.microsphere.hibernate.entity;
 import io.microsphere.hibernate.test.AbstractHibernateH2Test;
 
 /**
- * {@link EntittyCallbackIntegrator} Testt
+ * {@link EntityCallbackIntegrator} Test
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>
- * @see EntittyCallbackIntegrator
+ * @see EntityCallbackIntegrator
  * @see AbstractHibernateH2Test
  * @since 1.0.0
  */

@@ -79,7 +79,7 @@ classDiagram
         +areMatch(listener, original) boolean
         +getAction() Action
     }
-    class EntittyCallbackIntegrator {
+    class EntityCallbackIntegrator {
         <<public, Hibernate Integrator>>
         +integrate(metadata, sessionFactory, serviceRegistry)
         +integrate(metadata, bootstrapContext, sessionFactory)
@@ -97,9 +97,9 @@ classDiagram
     EntityCallbackListener --> EntityCallback : invokes
     CompositeEntityCallback o--> "0..*" EntityCallback : fan-out
     EntityCallbackListener --> CompositeEntityCallback : builds once at bootstrap
-    EntittyCallbackIntegrator --> EntityCallbackListener : appendListeners
-    EntittyCallbackIntegrator --> EntityCallbackListenerDuplicationStrategy : addDuplicationStrategy
-    EntittyCallbackIntegrator ..> EntityCallback : discovers with ServiceLoader
+    EntityCallbackIntegrator --> EntityCallbackListener : appendListeners
+    EntityCallbackIntegrator --> EntityCallbackListenerDuplicationStrategy : addDuplicationStrategy
+    EntityCallbackIntegrator ..> EntityCallback : discovers with ServiceLoader
 ```
 
 Layer responsibilities:
@@ -107,7 +107,7 @@ Layer responsibilities:
 | Layer | Classes | Owns | Must not |
 |-------|---------|------|----------|
 | 1 · Extension point | `EntityCallback`, `PropertyConstants` | The vocabulary of lifecycle moments (23 `default` methods) | Depend on any other layer |
-| 2 · Bootstrap plugin | `EntittyCallbackIntegrator`, `META-INF/services/org.hibernate.integrator.spi.Integrator` | When/how the bridge is wired into a `SessionFactory` | Contain business logic or event translation |
+| 2 · Bootstrap plugin | `EntityCallbackIntegrator`, `META-INF/services/org.hibernate.integrator.spi.Integrator` | When/how the bridge is wired into a `SessionFactory` | Contain business logic or event translation |
 | 3 · Runtime bridge | `EntityCallbackListener`, `EntityCallbackListenerDuplicationStrategy` | Translate `*Event` objects into callback invocations; stay idempotent | Throw on its own (it does not catch anything it did not cause) |
 | 4 · Composition | `CompositeEntityCallback` | Ordered fan-out to N user implementations | Assume thread-safety of user code |
 | User | your `EntityCallback` implementations | Observation / side effects | Mutate Hibernate-owned arrays (documented contract) |
@@ -123,7 +123,7 @@ The module ships a Java SPI descriptor:
 
 ```text
 microsphere-hibernate-core/src/main/resources/META-INF/services/org.hibernate.integrator.spi.Integrator
-  -> io.microsphere.hibernate.entity.EntittyCallbackIntegrator
+  -> io.microsphere.hibernate.entity.EntityCallbackIntegrator
 ```
 
 Hibernate's `Integrator` service (`IntegratorServiceImpl`) discovers it with `ServiceLoader` while the
@@ -137,7 +137,7 @@ sequenceDiagram
     participant Boot as SessionFactory bootstrap
     participant IReg as Hibernate IntegratorService
     participant SvcSL as ServiceLoader
-    participant Int as EntittyCallbackIntegrator
+    participant Int as EntityCallbackIntegrator
     participant ELR as EventListenerRegistry
     participant Dup as EntityCallbackListenerDuplicationStrategy
     participant Lis as EntityCallbackListener
@@ -147,7 +147,7 @@ sequenceDiagram
     App->>Boot: configuration.buildSessionFactory()
     Boot->>IReg: create the SessionFactory-scoped service registry
     IReg->>SvcSL: ServiceLoader.load(Integrator.class)
-    SvcSL-->>IReg: EntittyCallbackIntegrator (from META-INF/services)
+    SvcSL-->>IReg: EntityCallbackIntegrator (from META-INF/services)
     IReg->>Int: integrate(metadata, bootstrapContext, sessionFactory)
     Int->>Int: cast sessionFactory.getServiceRegistry() to SessionFactoryServiceRegistry
     Int->>ELR: serviceRegistry.getService(EventListenerRegistry.class)
@@ -367,10 +367,10 @@ public Action getAction() { return KEEP_ORIGINAL; }   // static-imported from Du
   listeners stay active** — a deliberate, testable difference (see
   `EntityCallbackListenerDuplicationStrategyTest`, which uses `DefaultLoadEventListener` as the negative case).
 
-### 4.5 `EntittyCallbackIntegrator` — the plugin entry point
+### 4.5 `EntityCallbackIntegrator` — the plugin entry point
 
 ```java
-public class EntittyCallbackIntegrator implements Integrator {
+public class EntityCallbackIntegrator implements Integrator {
     public void integrate(Metadata metadata, SessionFactoryImplementor sessionFactory,
                           SessionFactoryServiceRegistry serviceRegistry) { /* 23 appendListeners calls */ }
 
@@ -429,7 +429,7 @@ public interface PropertyConstants {
 * `@ConfigurationProperty` is consumed by `microsphere-annotation-processor` to publish configuration metadata
   (IDE completion). This is why the annotation processor is a compile dependency at all.
 * **Reality check for developers:** on the `release` (0.2.x) line nothing reads
-  `microsphere.hibernate.enabled`. `EntittyCallbackIntegrator.integrate(...)` registers unconditionally. The
+  `microsphere.hibernate.enabled`. `EntityCallbackIntegrator.integrate(...)` registers unconditionally. The
   property is a declaration of intent — verified by `PropertyConstantsTest` asserting the four values — not a
   functioning switch. If you implement gating, the natural place is the top of the 3-argument `integrate`
   method, reading the *system property* (that is the documented source), and the change needs a test in
@@ -576,7 +576,7 @@ This is the recommended unit-testing seam: `CompositeEntityCallback` is public a
 2. `CompositeEntityCallback`: add the delegating override (`forEach(callbacks, c -> c.onXxx(...))`).
 3. `EntityCallbackListener`: implement the matching listener method (add the interface if it is a new family)
    and extract only the values the callback needs.
-4. `EntittyCallbackIntegrator`: `eventListenerRegistry.appendListeners(NEW_EVENT_TYPE, listener);`
+4. `EntityCallbackIntegrator`: `eventListenerRegistry.appendListeners(NEW_EVENT_TYPE, listener);`
 
 Then add/extend tests in `microsphere-hibernate-core/src/test/...` and re-run the whole matrix
 (`hibernate-6.2` … `hibernate-7.3`) — see [`microsphere-hibernate-test.md`](./microsphere-hibernate-test.md)
@@ -589,8 +589,8 @@ for the integration harness.
 | Coupling | File | Risk when the ORM changes |
 |----------|------|---------------------------|
 | Package `org.hibernate.event.spi.*` for every event and listener type, plus `org.hibernate.collection.spi.PersistentCollection` and `org.hibernate.engine.spi.EntityEntry` | `EntityCallback`, `EntityCallbackListener` | The binding is by type, not by text: any rename or signature change in these SPI packages shows up as a compile error under that profile. This module targets the 6.x/7.x shape only — the project's 0.1.x line carries the Hibernate 5.x variant of the same classes |
-| `Integrator` with *both* `integrate` signatures | `EntittyCallbackIntegrator` | The legacy 3-argument method is deprecated upstream; removal in a future major requires deleting it and keeping only the `BootstrapContext` form |
-| `(SessionFactoryServiceRegistry) sessionFactory.getServiceRegistry()` | `EntittyCallbackIntegrator` | `ClassCastException` if the registry type changes |
+| `Integrator` with *both* `integrate` signatures | `EntityCallbackIntegrator` | The legacy 3-argument method is deprecated upstream; removal in a future major requires deleting it and keeping only the `BootstrapContext` form |
+| `(SessionFactoryServiceRegistry) sessionFactory.getServiceRegistry()` | `EntityCallbackIntegrator` | `ClassCastException` if the registry type changes |
 | `EventListenerRegistry#appendListeners` / `addDuplicationStrategy`, `DuplicationStrategy.Action.KEEP_ORIGINAL` | integrator, strategy | API stable across the matrix, but group ordering semantics ("after the defaults") are behavioural, not contractual |
 | Event accessors: `MergeEvent#getRequestedId`, `LoadEvent#getReadOnly/getResult`, `DeleteEvent#isOrphanRemovalBeforeUpdates`, `FlushEntityEvent#getEntityEntry`, `PreDeleteEvent#getDeletedState`, `PersistentCollection#getKey` | `EntityCallbackListener` | Renamed/removed accessors surface as compile errors per profile — the reason CI compiles against nine Hibernate lines |
 | `org.hibernate.type.Type`, `LockMode`, `ReplicationMode`, `LoadEventListener.LoadType` in the public callback signatures | `EntityCallback` | Leaks into user code: a Hibernate major that relocates them is a breaking change for this module's consumers |
@@ -621,7 +621,7 @@ Practical rule: when back-porting or forward-porting a change here, diff against
 | `PropertyConstantsTest` | `src/test/java/io/microsphere/hibernate/constants/` | The four constant values, including the composed `"microsphere.hibernate.enabled"` name |
 | `EntityCallbackListenerTest` | `src/test/java/io/microsphere/hibernate/entity/` | `new EntityCallbackListener()` (ServiceLoader path) constructs without error; `requiresPostCommitHandling(null)` is `false` (the argument is ignored by the implementation) |
 | `EntityCallbackListenerDuplicationStrategyTest` | same package | Self-match is `true`; pairing with `DefaultLoadEventListener` or two `DefaultLoadEventListener`s is `false`; `getAction()` is the same instance as `KEEP_ORIGINAL` |
-| `EntityCallbackIntegratorTest` | same package | **Integration proof.** It declares no test method: it extends `AbstractHibernateH2Test` from `microsphere-hibernate-test`, so every inherited `@Nested` Session and `StatelessSession` test runs while `EntittyCallbackIntegrator` is active on the classpath and `TestEntityCallback` is registered via the test SPI descriptor. If bootstrap wiring or event wiring were broken, the ORM would fail or the callbacks would blow up |
+| `EntityCallbackIntegratorTest` | same package | **Integration proof.** It declares no test method: it extends `AbstractHibernateH2Test` from `microsphere-hibernate-test`, so every inherited `@Nested` Session and `StatelessSession` test runs while `EntityCallbackIntegrator` is active on the classpath and `TestEntityCallback` is registered via the test SPI descriptor. If bootstrap wiring or event wiring were broken, the ORM would fail or the callbacks would blow up |
 | `TestEntityCallback` | `src/test/java/.../entity/` | Reference implementation of all 23 methods, logging at `TRACE` through `io.microsphere.logging` and explicitly chaining to `EntityCallback.super.onXxx(...)` |
 | `src/test/resources/META-INF/services/io.microsphere.hibernate.entity.EntityCallback` | test resources | Contains `io.microsphere.hibernate.entity.TestEntityCallback` — this is what makes the ServiceLoader path non-empty during tests |
 
@@ -651,15 +651,14 @@ Guidance for new tests:
 
 | # | Observation | Impact | Suggested direction |
 |---|-------------|--------|---------------------|
-| 1 | Class name typo `EntittyCallbackIntegrator` | Cosmetic, but it is a published SPI identifier | Rename + keep a compatibility SPI entry, or accept and document |
-| 2 | `microsphere.hibernate.enabled` is never consulted | No way to disable the bridge at runtime | Read the system property in `integrate(...)`; default stays `true` |
-| 3 | No isolation between callbacks | One throwing callback hides the others and fails the ORM operation | Opt-in try/catch + logging wrapper, or document "fail-fast" as the contract |
-| 4 | `CompositeEntityCallback` neither copies nor null-checks its list | Externally mutable lists change behaviour at runtime; a `null` element NPEs on first event | `List.copyOf` in the constructor, skip `null` elements |
-| 5 | `disintegrate` is empty and untested | Fine today; silently leaks if state is ever added outside the registry | Add a regression test that rebuilds a `SessionFactory` twice |
-| 6 | `getLockMode` seam is unreachable from outside the package | Dead extensibility | Make the listener public, or inline the accessor |
-| 7 | `requiresPostCommitHandling` always `false` | Post-events cannot observe committed state | Expose it through a callback method returning `true` per persister |
-| 8 | No `FLUSH`/`AUTO_FLUSH`/`SAVE_UPDATE` coverage | Some lifecycle moments are invisible | Add callbacks per §7.4 if requested |
-| 9 | Mockito declared, never used | Dead weight in the test classpath | Use it for event-translation unit tests, or remove the dependency |
+| 1 | `microsphere.hibernate.enabled` is never consulted | No way to disable the bridge at runtime | Read the system property in `integrate(...)`; default stays `true` |
+| 2 | No isolation between callbacks | One throwing callback hides the others and fails the ORM operation | Opt-in try/catch + logging wrapper, or document "fail-fast" as the contract |
+| 3 | `CompositeEntityCallback` neither copies nor null-checks its list | Externally mutable lists change behaviour at runtime; a `null` element NPEs on first event | `List.copyOf` in the constructor, skip `null` elements |
+| 4 | `disintegrate` is empty and untested | Fine today; silently leaks if state is ever added outside the registry | Add a regression test that rebuilds a `SessionFactory` twice |
+| 5 | `getLockMode` seam is unreachable from outside the package | Dead extensibility | Make the listener public, or inline the accessor |
+| 6 | `requiresPostCommitHandling` always `false` | Post-events cannot observe committed state | Expose it through a callback method returning `true` per persister |
+| 7 | No `FLUSH`/`AUTO_FLUSH`/`SAVE_UPDATE` coverage | Some lifecycle moments are invisible | Add callbacks per §7.4 if requested |
+| 8 | Mockito declared, never used | Dead weight in the test classpath | Use it for event-translation unit tests, or remove the dependency |
 
 ---
 

@@ -70,13 +70,12 @@ Hibernate 5.x 请使用 `0.1.x` 版本线。
 |----------|--------|------------|----------|----------|
 | `EntityCallback` | `io.microsphere.hibernate.entity` | `public` | 接口 | 你要实现的回调契约 |
 | `CompositeEntityCallback` | `io.microsphere.hibernate.entity` | `public` | 类 | 把一次回调调用按顺序分发给一组回调 |
-| `EntittyCallbackIntegrator` | `io.microsphere.hibernate.entity` | `public` | 类（`Integrator`） | Hibernate SPI 入口，负责注册监听器 |
+| `EntityCallbackIntegrator` | `io.microsphere.hibernate.entity` | `public` | 类（`Integrator`） | Hibernate SPI 入口，负责注册监听器 |
 | `EntityCallbackListener` | `io.microsphere.hibernate.entity` | 包级私有 | 类（实现 23 个 `*EventListener`） | 把 Hibernate 事件翻译成 `EntityCallback` 调用 |
 | `EntityCallbackListenerDuplicationStrategy` | `io.microsphere.hibernate.entity` | 包级私有 | 类（`DuplicationStrategy`） | 保证每个 `SessionFactory` 只有一个监听器实例 |
 | `PropertyConstants` | `io.microsphere.hibernate.constants` | `public` | 接口 | 配置属性名常量 |
 
-> `EntittyCallbackIntegrator` 的类名里有一个拼写错误（`Entitty`）。它就是已发布并写进 SPI 注册文件的名字，手工引用
-> 时必须一字不差。
+> `EntityCallbackIntegrator` 是写进 SPI 注册文件的名字，手工引用时必须一字不差。
 
 ### 3.2 `EntityCallback`
 
@@ -144,9 +143,9 @@ public CompositeEntityCallback(List<EntityCallback> callbacks)
 - 它**不会**再按优先级排序——排序只在 `EntityCallbackListener` 的构造器里做一次。
 - 当你需要自己驱动回调链时（单元测试、构建在其上的框架）非常有用。
 
-### 3.4 `EntittyCallbackIntegrator`
+### 3.4 `EntityCallbackIntegrator`
 
-`public class EntittyCallbackIntegrator implements org.hibernate.integrator.spi.Integrator`
+`public class EntityCallbackIntegrator implements org.hibernate.integrator.spi.Integrator`
 
 它通过 JAR 自带的 SPI 注册文件生效，普通应用无需任何显式装配。
 
@@ -305,7 +304,7 @@ class EntityCallbackIntegratorTest extends AbstractHibernateH2Test {
 这个测试“空”是刻意的：继承
 [AbstractHibernateH2Test](microsphere-hibernate-test.md) 会引导出一个 H2 `SessionFactory`，而由于测试 classpath 上
 存在 `microsphere-hibernate-core`，Hibernate 会从
-`META-INF/services/org.hibernate.integrator.spi.Integrator` 加载 `EntittyCallbackIntegrator`。于是所有继承而来的
+`META-INF/services/org.hibernate.integrator.spi.Integrator` 加载 `EntityCallbackIntegrator`。于是所有继承而来的
 `Session` / `StatelessSession` 用例都会走一遍完整回调链——`TestEntityCallback` 打出的 trace 日志就是它的断言输出。
 要想看到这些日志，请在 Logback 配置里把日志级别调到 `TRACE`（本模块的测试依赖 `logback-classic`）：
 
@@ -359,7 +358,7 @@ void test() {
 
 | **文件** | **由谁提供** | **内容** |
 |----------|--------------|----------|
-| `META-INF/services/org.hibernate.integrator.spi.Integrator` | `microsphere-hibernate-core`（JAR 内已带） | `io.microsphere.hibernate.entity.EntittyCallbackIntegrator` |
+| `META-INF/services/org.hibernate.integrator.spi.Integrator` | `microsphere-hibernate-core`（JAR 内已带） | `io.microsphere.hibernate.entity.EntityCallbackIntegrator` |
 | `META-INF/services/io.microsphere.hibernate.entity.EntityCallback` | **你的**项目（`src/main/resources`） | 每行一个实现类全限定名 |
 
 正因为 JAR 自带了 integrator 的注册文件，加上依赖就足以让 Hibernate 发现这个特性；你需要自己添加的只有
@@ -407,7 +406,7 @@ sessionFactory.close();
 
 | **现象** | **原因与处理** |
 |----------|----------------|
-| 完全没有回调 | 运行时 classpath 缺少 `microsphere-hibernate-core`（或缺少它的 `Integrator` 服务文件）；或者你的 `EntityCallback` 文件没有放在某个 classpath 条目的 `META-INF/services/` 下；或者类名 / 包名写错。注意 `EntittyCallbackIntegrator` 这个带拼写错误的名字就是准确名称。 |
+| 完全没有回调 | 运行时 classpath 缺少 `microsphere-hibernate-core`（或缺少它的 `Integrator` 服务文件）；或者你的 `EntityCallback` 文件没有放在某个 classpath 条目的 `META-INF/services/` 下；或者类名 / 包名写错。 |
 | `NoClassDefFoundError: io/microsphere/collection/ListUtils` 或 `io/microsphere/lang/Prioritized` | 本模块中 `microsphere-java-core` 是 optional，需要显式添加。 |
 | `ClassNotFoundException: org.hibernate…` | 本模块中 `hibernate-core` 是 optional，需要显式添加，版本落在 6.2.x–7.3.x。 |
 | 回调被触发多次 | 正常情况下不会：`EntityCallbackListenerDuplicationStrategy` 会保留原有监听器。若出现了，多半是你自己又注册了一遍 `EntityCallbackListener`，或者 classpath 上有两份内容不同的 JAR。 |

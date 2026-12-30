@@ -143,7 +143,7 @@ public class OrderEntityCallback implements EntityCallback {
 
 无需任何 `SessionFactory` 装配代码：`microsphere-hibernate-core` 自带
 `META-INF/services/org.hibernate.integrator.spi.Integrator` 注册项，Hibernate ORM 会自动发现
-`EntittyCallbackIntegrator`，并为所有支持的事件类型注册监听器。
+`EntityCallbackIntegrator`，并为所有支持的事件类型注册监听器。
 
 ### 4.（可选）测试支持
 

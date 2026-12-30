@@ -33,13 +33,13 @@ import static io.microsphere.collection.ListUtils.forEach;
  * <pre>{@code
  *   EntityCallback loggingCallback = new LoggingEntityCallback();
  *   EntityCallback auditCallback = new AuditEntityCallback();
- *   List<EntityCallback> callbacks = Arrays.asList(loggingCallback, auditCallback);
+ *   List<EntityCallback> callbacks = List.of(loggingCallback, auditCallback);
  *   CompositeEntityCallback composite = new CompositeEntityCallback(callbacks);
  *
  *   // The composite will invoke both callbacks in order
  *   composite.onPersist(myEntity, "MyEntity");
  *   composite.onLoad(entityId, "MyEntity", myEntity, LockMode.NONE,
- *                    false, null, null, LoadType.GET);
+ *                    false, null, null, LoadEventListener.LoadType.GET);
  * }</pre>
  *
  * @author <a href="mailto:mercyblitz@gmail.com">Mercy</a>

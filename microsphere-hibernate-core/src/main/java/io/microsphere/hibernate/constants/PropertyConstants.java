@@ -34,7 +34,7 @@ import static java.lang.Boolean.parseBoolean;
  *   System.setProperty(MICROSPHERE_HIBERNATE_ENABLED_PROPERTY_NAME, "true");
  *
  *   // Read the enabled flag
- *   boolean enabled = Boolean.parseBoolean(
+ *   boolean enabled = parseBoolean(
  *       System.getProperty(MICROSPHERE_HIBERNATE_ENABLED_PROPERTY_NAME,
  *                          DEFAULT_MICROSPHERE_HIBERNATE_ENABLED_PROPERTY_VALUE));
  *
@@ -58,12 +58,12 @@ public interface PropertyConstants {
     String DEFAULT_MICROSPHERE_HIBERNATE_ENABLED_PROPERTY_VALUE = "true";
 
     /**
-     * The default value of enabled property of Microsphere Hibernate : true
+     * The default enabled value of Microsphere Hibernate : true
      */
     boolean DEFAULT_MICROSPHERE_HIBERNATE_ENABLED = parseBoolean(DEFAULT_MICROSPHERE_HIBERNATE_ENABLED_PROPERTY_VALUE);
 
     /**
-     * The enabled property name of Microsphere Hibernate
+     * The enabled property name of Microsphere Hibernate : "microsphere.hibernate.enabled"
      */
     @ConfigurationProperty(
             type = boolean.class,

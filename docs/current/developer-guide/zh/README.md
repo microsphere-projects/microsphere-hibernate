@@ -176,7 +176,7 @@ flowchart LR
     end
     subgraph B["Layer 2 - Bootstrap plugin"]
         SVC["META-INF/services/org.hibernate.integrator.spi.Integrator"]
-        IG["class EntittyCallbackIntegrator (public)"]
+        IG["class EntityCallbackIntegrator (public)"]
     end
     subgraph C["Layer 3 - Runtime bridge (package-private)"]
         LS["class EntityCallbackListener (package-private)"]
@@ -222,11 +222,11 @@ microsphere-hibernate-core/src/main/java/io/microsphere/hibernate/
 └── entity/
     ├── EntityCallback.java                              (public SPI, 23 default methods)
     ├── CompositeEntityCallback.java                     (public Composite)
-    ├── EntittyCallbackIntegrator.java                   (public Hibernate Integrator - note the typo)
+    ├── EntityCallbackIntegrator.java                   (public Hibernate Integrator)
     ├── EntityCallbackListener.java                      (package-private listener bridge)
     └── EntityCallbackListenerDuplicationStrategy.java   (package-private duplication strategy)
 microsphere-hibernate-core/src/main/resources/META-INF/services/
-└── org.hibernate.integrator.spi.Integrator             -> io.microsphere.hibernate.entity.EntittyCallbackIntegrator
+└── org.hibernate.integrator.spi.Integrator             -> io.microsphere.hibernate.entity.EntityCallbackIntegrator
 ```
 
 ---
@@ -282,18 +282,18 @@ flowchart TD
 |------|------|
 | 支持新的 Hibernate 小版本 | 在 `microsphere-hibernate-parent/pom.xml` 增加 `hibernate-<maj>.<min>` profile 并设置 `<hibernate.version>`，然后在 `.github/workflows/maven-build.yml` 的 `maven-hibernate` 矩阵里加上该 id |
 | 新增 jar 模块 | 建模块目录、`<parent>` 指向 `microsphere-hibernate-parent`、加入根 `<modules>`、在 `microsphere-hibernate-dependencies` 增加 `${revision}` 条目、第三方依赖保持 `optional` |
-| 新增生命周期回调 | 在 `EntityCallback` 加 `default` 方法 → 在 `CompositeEntityCallback` 委托 → 在 `EntityCallbackListener` 实现对应 listener 方法 → 在 `EntittyCallbackIntegrator` 注册 `EventType` |
+| 新增生命周期回调 | 在 `EntityCallback` 加 `default` 方法 → 在 `CompositeEntityCallback` 委托 → 在 `EntityCallbackListener` 实现对应 listener 方法 → 在 `EntityCallbackIntegrator` 注册 `EventType` |
 | 发布 | 在 `release` 分支触发（或手工分发）`maven-publish.yml`，`revision=x.y.z` |
 
 ### 5.4 已知的“坑”（写在这里以免你重新踩一遍）
 
-* 类名是 `EntittyCallbackIntegrator`（三个 `t`）。该标识**属于已发布的 SPI 契约**，因为
+* `EntityCallbackIntegrator` 这个标识**属于已发布的 SPI 契约**，因为
   `META-INF/services/org.hibernate.integrator.spi.Integrator` 里写着它的全限定名；改名必须配套发布说明。
 * `PropertyConstants.MICROSPHERE_HIBERNATE_ENABLED_PROPERTY_NAME`（`microsphere.hibernate.enabled`）已声明并被
   `PropertyConstantsTest` 断言，但**在 0.2.x 分支上没有任何生产代码读取它** —— integrator 始终注册。
   把它当作“意图文档”，而不是可用开关。
 * `EntityCallbackListener` 与 `EntityCallbackListenerDuplicationStrategy` 是刻意的 package-private：
-  `core` 的公共 API 面只有 `EntityCallback`、`CompositeEntityCallback`、`EntittyCallbackIntegrator` 和
+  `core` 的公共 API 面只有 `EntityCallback`、`CompositeEntityCallback`、`EntityCallbackIntegrator` 和
   `PropertyConstants`。
 * `onPreInsert` / `onPreUpdate` / `onPreDelete` 硬编码 `return false`，因此用户回调无法否决操作；
   `requiresPostCommitHandling(...)` 硬编码 `false`，因此 “post” 回调在事务仍未结束时就已触发。
