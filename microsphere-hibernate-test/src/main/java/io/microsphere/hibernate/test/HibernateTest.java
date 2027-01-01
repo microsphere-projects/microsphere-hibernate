@@ -21,11 +21,12 @@ import org.hibernate.cfg.Configuration;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.lang.annotation.Documented;
-import java.lang.annotation.ElementType;
 import java.lang.annotation.Inherited;
 import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+
+import static java.lang.annotation.ElementType.TYPE;
+import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
 /**
  * Annotation that marks a JUnit Jupiter test class as a Hibernate test.
@@ -48,8 +49,8 @@ import java.lang.annotation.Target;
  * @see HibernateExtension
  * @since 1.0.0
  */
-@Target(ElementType.TYPE)
-@Retention(RetentionPolicy.RUNTIME)
+@Target(TYPE)
+@Retention(RUNTIME)
 @Documented
 @Inherited
 @ExtendWith(HibernateExtension.class)

@@ -48,22 +48,22 @@ import static java.lang.Boolean.parseBoolean;
 public interface PropertyConstants {
 
     /**
-     * The property name prefix of Microsphere Hibernate : "microsphere.hibernate."
+     * The property name prefix of Microsphere Hibernate: "microsphere.hibernate."
      */
     String MICROSPHERE_HIBERNATE_PROPERTY_NAME_PREFIX = MICROSPHERE_PROPERTY_NAME_PREFIX + "hibernate" + DOT;
 
     /**
-     * The default value of enabled property of Microsphere Hibernate : "true"
+     * The default value of enabled property of Microsphere Hibernate: "true"
      */
     String DEFAULT_MICROSPHERE_HIBERNATE_ENABLED_PROPERTY_VALUE = "true";
 
     /**
-     * The default enabled value of Microsphere Hibernate : true
+     * The default enabled value of Microsphere Hibernate: true
      */
     boolean DEFAULT_MICROSPHERE_HIBERNATE_ENABLED = parseBoolean(DEFAULT_MICROSPHERE_HIBERNATE_ENABLED_PROPERTY_VALUE);
 
     /**
-     * The enabled property name of Microsphere Hibernate : "microsphere.hibernate.enabled"
+     * The enabled property name of Microsphere Hibernate: "microsphere.hibernate.enabled"
      */
     @ConfigurationProperty(
             type = boolean.class,

@@ -257,7 +257,6 @@ class EntityCallbackListener implements LoadEventListener, PersistEventListener,
                 event.getId(),
                 persister.getPropertyNames(),
                 persister.getPropertyTypes());
-
     }
 
     @Override

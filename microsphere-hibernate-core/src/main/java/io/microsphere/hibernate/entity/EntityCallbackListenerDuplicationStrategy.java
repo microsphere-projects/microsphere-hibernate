@@ -19,8 +19,6 @@ package io.microsphere.hibernate.entity;
 
 import org.hibernate.event.service.spi.DuplicationStrategy;
 
-import java.util.Objects;
-
 import static org.hibernate.event.service.spi.DuplicationStrategy.Action.KEEP_ORIGINAL;
 
 /**
@@ -45,8 +43,8 @@ import static org.hibernate.event.service.spi.DuplicationStrategy.Action.KEEP_OR
 class EntityCallbackListenerDuplicationStrategy implements DuplicationStrategy {
 
     /**
-     * Returns {@code true} if both {@code listener} and {@code original} are instances of
-     * {@link EntityCallbackListener}, preventing duplicate registrations.
+     * Returns {@code true} if both {@code listener} and {@code original} are exactly the same class
+     * and that class is {@link EntityCallbackListener}, preventing duplicate registrations.
      *
      * @param listener the candidate listener
      * @param original the already-registered listener
@@ -54,9 +52,8 @@ class EntityCallbackListenerDuplicationStrategy implements DuplicationStrategy {
      */
     @Override
     public boolean areMatch(Object listener, Object original) {
-        Class<?> listenerClass = listener.getClass();
-        return Objects.equals(listenerClass, original.getClass())
-                && EntityCallbackListener.class.equals(listenerClass);
+        return listener.getClass() == EntityCallbackListener.class
+                && original.getClass() == listener.getClass();
     }
 
     /**
