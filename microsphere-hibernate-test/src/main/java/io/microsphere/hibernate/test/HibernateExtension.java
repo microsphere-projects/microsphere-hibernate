@@ -36,7 +36,6 @@ import org.junit.jupiter.api.extension.ParameterResolver;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -225,7 +224,7 @@ public class HibernateExtension implements BeforeAllCallback, BeforeEachCallback
     // -------------------------------------------------------------------------
 
     /**
-     * Walk up the extension context hierarchy to find the context whose test class carries
+     * Walks up the extension context hierarchy to find the context whose test class carries
      * the {@link HibernateTest} annotation.
      */
     private ExtensionContext findHibernateTestContext(ExtensionContext context) {
@@ -242,7 +241,7 @@ public class HibernateExtension implements BeforeAllCallback, BeforeEachCallback
     }
 
     /**
-     * Build a Hibernate {@link Configuration} from the given {@link HibernateTest} annotation.
+     * Builds a Hibernate {@link Configuration} from the given {@link HibernateTest} annotation.
      */
     private Configuration buildConfiguration(HibernateTest annotation) {
         Configuration configuration = new Configuration();
@@ -274,7 +273,7 @@ public class HibernateExtension implements BeforeAllCallback, BeforeEachCallback
     }
 
     /**
-     * Inject static fields of {@code testClass} that are annotated with {@link HibernateRuntime}.
+     * Injects static fields of {@code testClass} that are annotated with {@link HibernateRuntime}.
      * <p>
      * Only {@link Configuration} and {@link SessionFactory} are injected into static fields.
      * {@link Session} and {@link StatelessSession} are per-test resources and must not be
@@ -302,7 +301,7 @@ public class HibernateExtension implements BeforeAllCallback, BeforeEachCallback
     }
 
     /**
-     * Inject non-static fields of the given test instance that are annotated with
+     * Injects non-static fields of the given test instance that are annotated with
      * {@link HibernateRuntime}.
      */
     private void injectInstanceFields(Object testInstance, Configuration configuration,
@@ -326,7 +325,7 @@ public class HibernateExtension implements BeforeAllCallback, BeforeEachCallback
     }
 
     /**
-     * Resolve the Hibernate component to inject for the given {@code type}.
+     * Resolves the Hibernate component to inject for the given {@code type}.
      *
      * @param type             the requested type
      * @param configuration    the current Configuration (may be {@code null} for static context)
@@ -351,7 +350,7 @@ public class HibernateExtension implements BeforeAllCallback, BeforeEachCallback
     }
 
     /**
-     * Resolve a Hibernate component for a method parameter, reading Session / StatelessSession
+     * Resolves a Hibernate component for a method parameter, reading Session / StatelessSession
      * from the method-level store.
      */
     private Object resolveComponent(Class<?> type, ExtensionContext context) {
@@ -388,7 +387,7 @@ public class HibernateExtension implements BeforeAllCallback, BeforeEachCallback
     }
 
     /**
-     * Collect all declared fields from the given class and all its superclasses up to
+     * Collects all declared fields from the given class and all its superclasses up to
      * (but not including) {@link Object}.
      */
     private List<Field> getAllDeclaredFields(Class<?> clazz) {
