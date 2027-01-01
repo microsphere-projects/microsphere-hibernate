@@ -42,8 +42,10 @@ import java.util.Set;
 
 import static io.microsphere.io.scanner.SimpleClassScanner.INSTANCE;
 import static io.microsphere.logging.LoggerFactory.getLogger;
+import static java.lang.Thread.currentThread;
 import static java.lang.reflect.Modifier.isStatic;
 import static java.util.Arrays.asList;
+import static org.junit.jupiter.api.extension.ExtensionContext.Namespace.create;
 
 /**
  * JUnit Jupiter extension that manages the Hibernate lifecycle for test classes annotated
@@ -74,7 +76,7 @@ public class HibernateExtension implements BeforeAllCallback, BeforeEachCallback
 
     private static final Logger logger = getLogger(HibernateExtension.class);
 
-    private static final Namespace NAMESPACE = Namespace.create(HibernateExtension.class);
+    private static final Namespace NAMESPACE = create(HibernateExtension.class);
 
     private static final String CONFIGURATION_KEY = "configuration";
     private static final String SESSION_FACTORY_KEY = "sessionFactory";
@@ -258,7 +260,7 @@ public class HibernateExtension implements BeforeAllCallback, BeforeEachCallback
             configuration.setProperty(key, value);
         }
 
-        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        ClassLoader classLoader = currentThread().getContextClassLoader();
         for (String packageName : annotation.scanEntityPackages()) {
             Set<Class<?>> classes = INSTANCE.scan(classLoader, packageName, true, true);
             for (Class<?> clazz : classes) {

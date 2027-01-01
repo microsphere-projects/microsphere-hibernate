@@ -27,6 +27,7 @@ import jakarta.persistence.Table;
 import java.util.Objects;
 
 import static jakarta.persistence.GenerationType.IDENTITY;
+import static java.util.Objects.hash;
 
 /**
  * JPA entity representing a user's profile, mapped to the {@code t_user_profile} table.
@@ -128,6 +129,6 @@ public class UserProfile {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, idCard);
+        return hash(id, idCard);
     }
 }

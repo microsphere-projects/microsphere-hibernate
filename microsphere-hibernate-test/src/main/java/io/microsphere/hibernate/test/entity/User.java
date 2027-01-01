@@ -31,6 +31,7 @@ import java.util.Objects;
 import static jakarta.persistence.CascadeType.ALL;
 import static jakarta.persistence.FetchType.LAZY;
 import static jakarta.persistence.GenerationType.IDENTITY;
+import static java.util.Objects.hash;
 
 /**
  * JPA entity representing a user, mapped to the {@code t_user} table.
@@ -166,6 +167,6 @@ public class User {
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name);
+        return hash(id, name);
     }
 }
