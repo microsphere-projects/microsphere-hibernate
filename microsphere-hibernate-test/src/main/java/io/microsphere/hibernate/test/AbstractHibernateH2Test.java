@@ -136,7 +136,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
     class SessionTest {
 
         @Test
-        @DisplayName("Test : persist & get")
+        @DisplayName("Test: persist & get")
         void testPersistAndGet() {
             doInTransaction(() -> {
                 session.persist(user);
@@ -157,7 +157,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : persist & merge")
+        @DisplayName("Test: persist & merge")
         void testPersistAndMerge() {
             doInTransaction(() -> {
                 session.persist(user);
@@ -184,7 +184,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : persist & remove")
+        @DisplayName("Test: persist & remove")
         void testPersistAndRemove() {
             doInTransaction(() -> {
                 session.persist(user);
@@ -206,7 +206,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : persist & replicate")
+        @DisplayName("Test: persist & replicate")
         void testPersistAndReplicate() {
             doInTransaction(() -> {
                 session.persist(user);
@@ -215,7 +215,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : persist & flush")
+        @DisplayName("Test: persist & flush")
         void testPersistAndFlush() {
             doInTransaction(() -> {
                 session.persist(user);
@@ -224,7 +224,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : persist & detach")
+        @DisplayName("Test: persist & detach")
         void testPersistAndDetach() {
             doInAction(() -> {
                 session.persist(user);
@@ -233,7 +233,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : persist & evict")
+        @DisplayName("Test: persist & evict")
         void testPersistAndEvict() {
             doInAction(() -> {
                 session.persist(user);
@@ -242,7 +242,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : persist & lock")
+        @DisplayName("Test: persist & lock")
         void testPersistAndLock() {
             doInAction(() -> {
                 session.persist(user);
@@ -251,7 +251,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : persist & refresh")
+        @DisplayName("Test: persist & refresh")
         void testPersistAndRefresh() {
             doInTransaction(() -> {
                 session.persist(user);
@@ -261,7 +261,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : persist & load")
+        @DisplayName("Test: persist & load")
         void testPersistAndLoad() {
             doInTransaction(() -> {
                 session.persist(user);
@@ -271,7 +271,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : persist & FROM User")
+        @DisplayName("Test: persist & FROM User")
         void testPersistAndGetManagedEntities() {
             doInTransaction(() -> {
                 session.persist(user);
@@ -294,7 +294,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
     class StatelessSessionTest {
 
         @Test
-        @DisplayName("Test : insert & get")
+        @DisplayName("Test: insert & get")
         void testInsertAndGet() {
             doInTransaction(() -> {
                 Long userId = (Long) statelessSession.insert(user);
@@ -304,7 +304,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : insert & delete")
+        @DisplayName("Test: insert & delete")
         void testInsertAndDelete() {
             doInTransaction(() -> {
                 Long userId = (Long) statelessSession.insert(user);
@@ -315,7 +315,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : insert & update")
+        @DisplayName("Test: insert & update")
         void testInsertAndUpdate() {
             Long userId = (Long) statelessSession.insert(user);
             user.setName("Updated User");
@@ -325,7 +325,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : insert & refresh")
+        @DisplayName("Test: insert & refresh")
         void testInsertAndRefresh() {
             Long userId = (Long) statelessSession.insert(user);
             user.setName("Refreshed User");
@@ -335,7 +335,7 @@ public abstract class AbstractHibernateH2Test extends AbstractHibernateTest {
         }
 
         @Test
-        @DisplayName("Test : insert & fetch")
+        @DisplayName("Test: insert & fetch")
         void testInsertAndFetch() {
             Long userId = (Long) statelessSession.insert(user);
             statelessSession.fetch(user);

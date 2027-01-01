@@ -19,7 +19,7 @@ package io.microsphere.hibernate.entity;
 
 import org.hibernate.LockMode;
 import org.hibernate.ReplicationMode;
-import org.hibernate.event.spi.LoadEventListener;
+import org.hibernate.event.spi.LoadEventListener.LoadType;
 import org.hibernate.type.Type;
 
 import java.util.List;
@@ -61,7 +61,7 @@ public class CompositeEntityCallback implements EntityCallback {
     }
 
     @Override
-    public void onLoad(Object id, String entityClassName, Object entity, LockMode lockMode, boolean isAssociationFetch, Object result, Boolean readOnly, LoadEventListener.LoadType loadType) {
+    public void onLoad(Object id, String entityClassName, Object entity, LockMode lockMode, boolean isAssociationFetch, Object result, Boolean readOnly, LoadType loadType) {
         forEach(this.callbacks, callback -> callback.onLoad(id, entityClassName, entity, lockMode, isAssociationFetch, result, readOnly, loadType));
     }
 
